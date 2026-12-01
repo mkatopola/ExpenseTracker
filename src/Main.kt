@@ -115,7 +115,7 @@ fun addExpense(expenses: MutableList<Expense>) {
 }
 
 // ------------------------------------------------------------
-// Shows only the expenses that match a category
+// Lists existing categories, then shows expenses for the one selected
 // ------------------------------------------------------------
 fun filterByCategory(expenses: List<Expense>) {
     if (expenses.isEmpty()) {
@@ -123,17 +123,32 @@ fun filterByCategory(expenses: List<Expense>) {
         return
     }
 
-    print("Enter category to filter: ")
-    val category = readln().trim()
+    // Keep the first spelling of each category and ignore duplicates
+    val categories = mutableListOf<String>()
+    for (expense in expenses) {
+        val alreadyListed = categories.any { it.equals(expense.category, ignoreCase = true) }
+        if (!alreadyListed) {
+            categories.add(expense.category)
+        }
+    }
 
-    val matches = expenses.filter { it.category.equals(category, ignoreCase = true) }
+    println("\n----- Categories -----")
+    for ((index, category) in categories.withIndex()) {
+        println("${index + 1}. $category")
+    }
 
-    if (matches.isEmpty()) {
-        println("No expenses found in category \"$category\".\n")
+    print("\nEnter the number of the category: ")
+    val choice = readln().trim().toIntOrNull()
+
+    if (choice == null || choice < 1 || choice > categories.size) {
+        println("Invalid selection.\n")
         return
     }
 
-    println("\n----- Expenses in $category -----")
+    val selected = categories[choice - 1]
+    val matches = expenses.filter { it.category.equals(selected, ignoreCase = true) }
+
+    println("\n----- Expenses in $selected -----")
     for ((index, expense) in matches.withIndex()) {
         println("${index + 1}. ${expense.description} - $${"%.2f".format(expense.amount)}")
     }
