@@ -1,32 +1,18 @@
-### IntelliJ IDEA ###
+# IntelliJ IDEA project files
+.idea/
+*.iml
+
+# Kotlin compiler output
 out/
-!**/src/main/**/out/
-!**/src/test/**/out/
+build/
+.kotlin/
+*.jar
 
-### Kotlin ###
-.kotlin
+# Runtime expense data
+*.txt
 
-### Eclipse ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-
-### VS Code ###
+# VS Code
 .vscode/
 
-### Mac OS ###
+# OS files
 .DS_Store
