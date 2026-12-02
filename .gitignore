@@ -1,18 +1,16 @@
-# IntelliJ IDEA project files
+# IntelliJ / IDEA
 .idea/
 *.iml
-
-# Kotlin compiler output
+*.iws
 out/
 build/
-.kotlin/
-*.jar
 
-# Runtime expense data
-*.txt
-
-# VS Code
-.vscode/
-
-# OS files
+# OS
 .DS_Store
+Thumbs.db
+
+# Kotlin / local
+*.class
+*.jar
+*.war
+*.log
