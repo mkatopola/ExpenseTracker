@@ -1,4 +1,5 @@
 import java.io.File
+import java.io.IOException
 
 // ============================================================
 //  Personal Expense Tracker
@@ -13,6 +14,10 @@ import java.io.File
 //  - The when expression
 //  - Reading from and writing to a file
 // ============================================================
+
+// True when the amount is a real, positive number (rejects NaN and Infinity)
+fun isValidAmount(amount: Double): Boolean =
+    amount.isFinite() && amount > 0.0
 
 // Represents one expense
 data class Expense(
@@ -29,10 +34,13 @@ data class Expense(
             val parts = line.split("|")
             if (parts.size != 3) return null
 
-            val amount = parts[1].toDoubleOrNull() ?: return null
-            if (parts[0].isBlank() || parts[2].isBlank() || amount <= 0.0) return null
+            val description = parts[0].trim()
+            val amount = parts[1].trim().toDoubleOrNull() ?: return null
+            val category = parts[2].trim()
 
-            return Expense(parts[0], amount, parts[2])
+            if (description.isBlank() || category.isBlank() || !isValidAmount(amount)) return null
+
+            return Expense(description, amount, category)
         }
     }
 }
@@ -105,8 +113,14 @@ fun addExpense(expenses: MutableList<Expense>) {
     print("Enter category (Food, Transport, Entertainment, Other): ")
     val category = readln().trim()
 
-    if (description.isEmpty() || amount == null || amount <= 0.0 || category.isEmpty()) {
-        println("Invalid input. Description and category are required, and amount must be a positive number.\n")
+    if (description.isEmpty() || description.contains('|') ||
+        amount == null || !isValidAmount(amount) ||
+        category.isEmpty() || category.contains('|')
+    ) {
+        println(
+            "Invalid input. Description and category are required and cannot contain '|'. " +
+                "Amount must be a finite positive number.\n"
+        )
         return
     }
 
@@ -214,8 +228,12 @@ fun saveToFile(expenses: List<Expense>) {
         }
     }
 
-    file.writeText(expenses.joinToString("\n") { it.toFileString() })
-    println("Saved ${expenses.size} expense(s) to \"$filename\".\n")
+    try {
+        file.writeText(expenses.joinToString("\n") { it.toFileString() })
+        println("Saved ${expenses.size} expense(s) to \"$filename\".\n")
+    } catch (e: IOException) {
+        println("Error saving expenses: ${e.message}\n")
+    }
 }
 
 // ------------------------------------------------------------
@@ -248,14 +266,22 @@ fun loadFromFile(expenses: MutableList<Expense>) {
 
     val selected = files[choice - 1]
     val loaded = mutableListOf<Expense>()
+    var skippedLines = 0
 
-    for (line in selected.readLines()) {
-        val trimmed = line.trim()
-        if (trimmed.isEmpty()) continue
-        val expense = Expense.fromFileString(trimmed)
-        if (expense != null) {
-            loaded.add(expense)
+    try {
+        for (line in selected.readLines()) {
+            val trimmed = line.trim()
+            if (trimmed.isEmpty()) continue
+            val expense = Expense.fromFileString(trimmed)
+            if (expense != null) {
+                loaded.add(expense)
+            } else {
+                skippedLines++
+            }
         }
+    } catch (e: IOException) {
+        println("Error loading expenses: ${e.message}\n")
+        return
     }
 
     if (loaded.isEmpty()) {
@@ -265,5 +291,9 @@ fun loadFromFile(expenses: MutableList<Expense>) {
 
     expenses.clear()
     expenses.addAll(loaded)
-    println("Loaded ${expenses.size} expense(s) from \"${selected.name}\".\n")
+    print("Loaded ${expenses.size} expense(s) from \"${selected.name}\".")
+    if (skippedLines > 0) {
+        print(" Skipped $skippedLines invalid line(s).")
+    }
+    println("\n")
 }
